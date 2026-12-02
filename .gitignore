@@ -1,0 +1,14 @@
+# Saída de compilação
+bin/
+build/
+dist/
+out/
+*.class
+
+# NetBeans / IntelliJ (arquivos locais)
+nbproject/private/
+.idea/
+
+# Sistema
+Thumbs.db
+.DS_Store

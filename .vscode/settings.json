@@ -1,0 +1,11 @@
+{
+  "java.project.sourcePaths": ["src"],
+  "java.project.outputPath": "bin",
+  "java.configuration.runtimes": [
+    {
+      "name": "JavaSE-26",
+      "path": "C:\\Users\\laion\\.jdks\\openjdk-27.0.1.1",
+      "default": true
+    }
+  ]
+}
