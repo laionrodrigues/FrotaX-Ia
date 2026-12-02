@@ -29,6 +29,7 @@ public class TelaAlugar extends javax.swing.JFrame {
         this.financeiro = financeiro;
         this.telaFinanceiro = telaFinanceiro;
         this.configTelas();
+        Tema.aplicar(this, "Novo aluguel");
     }
     
     private void configTelas() {

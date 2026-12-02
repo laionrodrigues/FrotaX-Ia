@@ -26,6 +26,7 @@ public class TelaFinanceiro extends javax.swing.JFrame {
         this.financeiro = financeiro;
         carregarTabelas();
         pack();
+        Tema.aplicar(this, "Financeiro");
     }
 
     private void configTelas() {

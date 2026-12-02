@@ -23,6 +23,7 @@ public class TelaCliente extends javax.swing.JFrame {
         this.financeiro = financeiro;
         carregarTabela();
         pack();
+        Tema.aplicar(this, "Clientes");
     }
 
     private void configTelas() {

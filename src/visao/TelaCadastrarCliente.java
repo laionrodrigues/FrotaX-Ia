@@ -7,6 +7,7 @@ package visao;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 import javax.swing.JOptionPane;
 import modelo.*;
 import service.GerenciadorCliente;
@@ -31,6 +32,7 @@ public class TelaCadastrarCliente extends javax.swing.JFrame {
         this.gerenciadorCliente = gerenciadorCliente;
         this.telaCliente = telaCliente;
         this.configTelas();
+        Tema.aplicar(this, "Cadastrar cliente");
     }
     
     private void configTelas() {
@@ -171,7 +173,8 @@ public class TelaCadastrarCliente extends javax.swing.JFrame {
             String cpf = jTextField_CPF.getText();
             String cnh = jTextField_CNH.getText();
             
-            DateTimeFormatter formatoBR = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+            // STRICT: datas que não existem (ex.: 31/02/1990) são recusadas em vez de "corrigidas" para 28/02.
+            DateTimeFormatter formatoBR = DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
             LocalDate dataNascimento = LocalDate.parse(dataTexto, formatoBR);
             
             Cliente cliente = new Cliente(nome, sobrenome, dataNascimento, cpf, cnh);

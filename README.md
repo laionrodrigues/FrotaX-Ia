@@ -74,7 +74,7 @@ src/
 ├── modelo/    → entidades (Veiculo, Carro, Moto, Cliente, Locacao...)
 ├── service/   → regras de negócio (gerenciadores e Financeiro)
 ├── util/      → validações e formatações (CPF, CNH, placa, moeda)
-├── visao/     → telas Swing
+├── visao/     → telas Swing e o tema visual (Tema.java)
 ├── imagens/   → logo e imagens das telas
 └── teste/     → Main para testes rápidos sem interface
 ```
@@ -256,6 +256,17 @@ classDiagram
    | Login | Senha |
    |---|---|
    | `admin` | `admin` |
+
+## 🎨 Identidade visual
+
+O visual é definido em um só lugar, `visao/Tema.java`, e cada tela o aplica com uma linha no fim do construtor (`Tema.aplicar(this, "Título")`), sem mexer no código gerado pelo editor visual do NetBeans.
+
+A marca é monocromática (pantera preta do logo e veículos em tons de cinza sobre fundo branco), então a paleta é **grafite** `#1B1D21` com cinzas neutros, e cores só para status: verde (disponível), vermelho (alugado) e âmbar (em aluguel). Tipografia: **Segoe UI**.
+
+- Botões arredondados: principal (grafite), secundário (contornado) e de remoção (vermelho).
+- Tabelas com cabeçalho, linhas alternadas, seleção visível e selos de status coloridos.
+- O menu principal mostra cartões com dados reais (veículos, disponíveis, alugados, clientes e locações ativas).
+- As janelas podem ser redimensionadas: o conteúdo fica centralizado e ganha rolagem em telas menores.
 
 ## 🧪 Testes
 

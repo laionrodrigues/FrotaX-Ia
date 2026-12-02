@@ -28,6 +28,7 @@ public class TelaCadastrarCarro extends javax.swing.JFrame {
         this.gerenciadorVeiculo = gerenciadorVeiculo;
         this.telaCarro = telaCarro;
         this.configTelas();
+        Tema.aplicar(this, "Cadastrar veículo");
     }
     
     private void configTelas() {

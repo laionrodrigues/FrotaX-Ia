@@ -24,6 +24,7 @@ public class TelaCarro extends javax.swing.JFrame {
         this.financeiro = financeiro;
         carregarTabela();
         pack();
+        Tema.aplicar(this, "Veículos");
     }
    
     private void configTelas() {

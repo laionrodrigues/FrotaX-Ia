@@ -12,6 +12,7 @@ public class TelaLoguin extends javax.swing.JFrame {
     public TelaLoguin() {
         initComponents();
         this.configTelas();
+        Tema.aplicar(this, "Entrar");
     }
     
     private void configTelas() {
@@ -46,7 +47,7 @@ public class TelaLoguin extends javax.swing.JFrame {
         jPanel1.setOpaque(false);
         jPanel1.setPreferredSize(new java.awt.Dimension(1024, 700));
 
-        jLabel2.setText("Loguin:");
+        jLabel2.setText("Login:");
 
         jTextField_CampoLoguin.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         jTextField_CampoLoguin.setCursor(new java.awt.Cursor(java.awt.Cursor.TEXT_CURSOR));

@@ -1,6 +1,10 @@
 package visao;
 
+import java.util.List;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import modelo.Locacao;
+import modelo.Veiculo;
 import service.Financeiro;
 import service.GerenciadorCliente;
 import service.GerenciadorVeiculo;
@@ -21,8 +25,33 @@ public class TelaPrincipal extends javax.swing.JFrame {
         setTitle("FrotaX");
         setResizable(false);
         this.configTelas();
+        adicionarIndicadores();
+        Tema.aplicar(this, "Início");
     }
     
+    /** Cartões de resumo, calculados com os dados reais do sistema. */
+    private void adicionarIndicadores() {
+        List<Veiculo> veiculos = gerenciadorVeiculo.listar();
+        long disponiveis = veiculos.stream().filter(Veiculo::isDisponivel).count();
+        long alugados = veiculos.size() - disponiveis;
+        long locacoesAtivas = financeiro.listarLocacoes().stream().filter(Locacao::isAtiva).count();
+
+        JPanel[] cartoes = {
+            Tema.criarCartao("Veículos", String.valueOf(veiculos.size()), Tema.GRAFITE),
+            Tema.criarCartao("Disponíveis", String.valueOf(disponiveis), Tema.VERDE),
+            Tema.criarCartao("Alugados", String.valueOf(alugados), Tema.VERMELHO),
+            Tema.criarCartao("Clientes", String.valueOf(gerenciadorCliente.listar().size()), Tema.GRAFITE),
+            Tema.criarCartao("Locações ativas", String.valueOf(locacoesAtivas), Tema.AMBAR)
+        };
+        int largura = 140;
+        int espaco = 14;
+        int x = (1024 - (cartoes.length * largura + (cartoes.length - 1) * espaco)) / 2;
+        for (JPanel cartao : cartoes) {
+            getContentPane().add(cartao, new org.netbeans.lib.awtextra.AbsoluteConstraints(x, 36, largura, 84), 0);
+            x += largura + espaco;
+        }
+    }
+
     private void configTelas() {
         setIconImage(new javax.swing.ImageIcon(getClass().getResource("/imagens/Logo.png")).getImage());
         setResizable(false);
