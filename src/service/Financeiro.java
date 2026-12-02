@@ -4,24 +4,36 @@ import interfaces.CalculadoraAluguel;
 import modelo.Cliente;
 import modelo.Locacao;
 import modelo.Veiculo;
+import util.Validador;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.time.Year;
 import java.util.ArrayList;
 import java.util.List;
 
 public class Financeiro implements CalculadoraAluguel {
-    private static final int HORAS_MINIMAS = 6;
-
+    /** Atraso de até 15 minutos na devolução não gera multa. */
+    private static final Duration TOLERANCIA_ATRASO = Duration.ofMinutes(15);
+    /** Cada hora iniciada de atraso custa o preço/hora acrescido de 50%. */
+    private static final BigDecimal FATOR_MULTA = new BigDecimal("1.5");
     private final GerenciadorCliente gerenciadorCliente;
     private final GerenciadorVeiculo gerenciadorVeiculo;
     private final List<Locacao> locacoes = new ArrayList<>();
-    private BigDecimal precoFinal;
+    private final Clock relogio;
 
     public Financeiro(GerenciadorVeiculo gerenciadorVeiculo, GerenciadorCliente gerenciadorCliente) {
+        this(gerenciadorVeiculo, gerenciadorCliente, Clock.systemDefaultZone());
+    }
+
+    /** O relógio é injetado para os prazos e multas poderem ser testados sem esperar. */
+    public Financeiro(GerenciadorVeiculo gerenciadorVeiculo, GerenciadorCliente gerenciadorCliente, Clock relogio) {
         this.gerenciadorVeiculo = gerenciadorVeiculo;
         this.gerenciadorCliente = gerenciadorCliente;
+        this.relogio = relogio;
     }
     
     public BigDecimal calcularAluguelPorDados(int idVeiculo, String placa, int idCliente, String cpf, int horas) {
@@ -38,31 +50,26 @@ public class Financeiro implements CalculadoraAluguel {
         if (cliente == null) {
             throw new IllegalArgumentException("Cliente inexistente.");
         }
-        if (horas < HORAS_MINIMAS) {
-            throw new IllegalArgumentException("Horas inválidas, deve ser maior que 5 horas.");
+        if (horas < Locacao.HORAS_MINIMAS) {
+            throw new IllegalArgumentException("Horas inválidas: o aluguel mínimo é de " + Locacao.HORAS_MINIMAS + " horas.");
         }
         
-        int anoAtual = Year.now().getValue();
-        int anoFabricacao = veiculo.getAnoFabricacao();
-
-        BigDecimal horasBig = BigDecimal.valueOf(horas);
-        BigDecimal precoBase = veiculo.getPrecoBase();
-
-        int anosDeUso = Math.max(0, anoAtual - anoFabricacao);
-
-        if (anosDeUso == 0) {
-            precoFinal = precoBase.multiply(horasBig).setScale(2, RoundingMode.HALF_EVEN);
-        } else {
-            BigDecimal percentualAnosDeUso = BigDecimal.valueOf(anosDeUso)
-                    .divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_EVEN);
-            BigDecimal desconto = precoBase.multiply(percentualAnosDeUso);
-            BigDecimal valorComDesconto = precoBase.subtract(desconto);
-            precoFinal = valorComDesconto.multiply(horasBig).setScale(2, RoundingMode.HALF_EVEN);
-        }
-        return precoFinal;
+        return calcularPrecoPorHora(veiculo).multiply(BigDecimal.valueOf(horas)).setScale(2, RoundingMode.HALF_EVEN);
     }
 
-    public Locacao alugar(int idVeiculo, String placa, int idCliente, String cpf, int horas) {
+    /** Preço base do veículo já com o desconto de 1% por ano de uso. */
+    private BigDecimal calcularPrecoPorHora(Veiculo veiculo) {
+        int anosDeUso = Math.max(0, Year.now().getValue() - veiculo.getAnoFabricacao());
+        BigDecimal percentualAnosDeUso = BigDecimal.valueOf(anosDeUso)
+                .divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_EVEN);
+        BigDecimal precoBase = veiculo.getPrecoBase();
+        return precoBase.subtract(precoBase.multiply(percentualAnosDeUso));
+    }
+
+    public Locacao alugar(int idVeiculo, String placa, int idCliente, String cpf, int horas, BigDecimal saldoCliente) {
+        if (saldoCliente == null) {
+            throw new IllegalArgumentException("Informe o saldo do cliente.");
+        }
         Veiculo veiculo = buscarVeiculoPorIdEPlaca(idVeiculo, placa);
         Cliente cliente = buscarClientePorIdECpf(idCliente, cpf);
 
@@ -74,9 +81,12 @@ public class Financeiro implements CalculadoraAluguel {
         }
 
         BigDecimal valorTotal = calcularAluguel(veiculo, cliente, horas);
-        veiculo.setDisponivel(false);
+        if (saldoCliente.compareTo(valorTotal) < 0) {
+            throw new IllegalStateException("Saldo insuficiente para o aluguel.");
+        }
 
-        Locacao locacao = new Locacao(cliente, veiculo, horas, valorTotal);
+        Locacao locacao = new Locacao(cliente, veiculo, horas, valorTotal, LocalDateTime.now(relogio));
+        veiculo.setDisponivel(false);
         locacoes.add(locacao);
         return locacao;
     }
@@ -89,9 +99,30 @@ public class Financeiro implements CalculadoraAluguel {
             throw new IllegalStateException("Este cliente não possui aluguel ativo.");
         }
 
-        locacao.encerrar();
+        LocalDateTime agora = LocalDateTime.now(relogio);
+        locacao.encerrar(agora, calcularMulta(locacao, agora));
         locacao.getVeiculo().setDisponivel(true);
         return locacao;
+    }
+
+    private BigDecimal calcularMulta(Locacao locacao, LocalDateTime devolucao) {
+        Duration atraso = Duration.between(locacao.getPrevisaoDevolucao(), devolucao);
+        if (atraso.compareTo(TOLERANCIA_ATRASO) <= 0) {
+            return BigDecimal.ZERO.setScale(2);
+        }
+        long horasIniciadas = (atraso.toMinutes() + 59) / 60;
+        return calcularPrecoPorHora(locacao.getVeiculo())
+                .multiply(FATOR_MULTA)
+                .multiply(BigDecimal.valueOf(horasIniciadas))
+                .setScale(2, RoundingMode.HALF_EVEN);
+    }
+
+    /** Remove o cliente do cadastro, desde que ele não tenha um aluguel ativo. */
+    public void removerCliente(Cliente cliente) {
+        if (buscarLocacaoAtivaPorCliente(cliente) != null) {
+            throw new IllegalStateException("Não é possível remover um cliente com aluguel ativo. Faça a devolução antes.");
+        }
+        gerenciadorCliente.remover(cliente);
     }
 
     public Locacao buscarLocacaoAtivaPorCliente(Cliente cliente) {
@@ -116,29 +147,23 @@ public class Financeiro implements CalculadoraAluguel {
         }
         String placaLimpa = placa.strip().toUpperCase();
 
-        for (Veiculo v : gerenciadorVeiculo.listarVeiculos()) {
-            if (v.getId() == id && v.getPlaca().equalsIgnoreCase(placaLimpa)) {
-                return v;
-            }
+        Veiculo veiculo = gerenciadorVeiculo.buscarPorId(id);
+        if (veiculo == null || !veiculo.getPlaca().equals(placaLimpa)) {
+            throw new IllegalArgumentException("Veículo não encontrado com ID " + id + " e placa " + placaLimpa + ".");
         }
-        throw new IllegalArgumentException("Veículo não encontrado com ID " + id + " e placa " + placaLimpa + ".");
+        return veiculo;
     }
 
     private Cliente buscarClientePorIdECpf(int id, String cpf) {
         if (cpf == null || cpf.isBlank()) {
             throw new IllegalArgumentException("Informe o CPF do cliente.");
         }
-        String cpfLimpo = cpf.replace(".", "").replace("-", "").strip();
+        String cpfLimpo = Validador.limparCpf(cpf);
 
-        for (Cliente c : gerenciadorCliente.listarClientes()) {
-            if (c.getId() == id && c.getCpf().equals(cpfLimpo)) {
-                return c;
-            }
+        Cliente cliente = gerenciadorCliente.buscarPorId(id);
+        if (cliente == null || !cliente.getCpf().equals(cpfLimpo)) {
+            throw new IllegalArgumentException("Cliente não encontrado com ID " + id + " e CPF informado.");
         }
-        throw new IllegalArgumentException("Cliente não encontrado com ID " + id + " e CPF informado.");
-    }
-
-    public BigDecimal getPrecoFinal() {
-        return precoFinal;
+        return cliente;
     }
 }

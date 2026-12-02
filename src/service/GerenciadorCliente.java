@@ -2,6 +2,7 @@ package service;
 
 import interfaces.Repositorio;
 import modelo.Cliente;
+import util.Validador;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -10,29 +11,36 @@ public class GerenciadorCliente implements Repositorio<Cliente> {
     private final List<Cliente> clientes = new ArrayList<>();
     private int proximoId = 1;
 
-    public void adicionarCliente(Cliente cliente) {
+    @Override
+    public void adicionar(Cliente cliente) {
         if (cliente == null) {
             throw new IllegalArgumentException("Cliente inexistente.");
         }
         if (buscarPorCpf(cliente.getCpf()) != null) {
             throw new IllegalArgumentException("Já existe um cliente com esse CPF.");
         }
+        if (buscarPorCnh(cliente.getCnh()) != null) {
+            throw new IllegalArgumentException("Já existe um cliente com essa CNH.");
+        }
         cliente.setId(proximoId++);
         clientes.add(cliente);
     }
 
-    public void removerCliente(Cliente cliente) {
+    @Override
+    public void remover(Cliente cliente) {
         if (cliente == null) {
             throw new IllegalArgumentException("Cliente inexistente.");
         }
-        clientes.remove(cliente);
+        if (!clientes.remove(cliente)) {
+            throw new IllegalArgumentException("Cliente não cadastrado.");
+        }
     }
 
     public Cliente buscarPorCpf(String cpf) {
         if (cpf == null) {
-            throw new IllegalArgumentException("CPF inválido!");
+            return null;
         }
-        String cpfLimpo = cpf.replace(".", "").replace("-", "");
+        String cpfLimpo = Validador.limparCpf(cpf);
         for (Cliente cliente : clientes) {
             if (cliente.getCpf().equals(cpfLimpo)) {
                 return cliente;
@@ -41,22 +49,29 @@ public class GerenciadorCliente implements Repositorio<Cliente> {
         return null;
     }
 
-    public List<Cliente> listarClientes() {
-        return List.copyOf(clientes);
+    public Cliente buscarPorId(int id) {
+        for (Cliente cliente : clientes) {
+            if (cliente.getId() == id) {
+                return cliente;
+            }
+        }
+        return null;
     }
 
-    @Override
-    public void adicionar(Cliente cliente) {
-        adicionarCliente(cliente);
-    }
-
-    @Override
-    public void remover(Cliente cliente) {
-        removerCliente(cliente);
+    public Cliente buscarPorCnh(String cnh) {
+        if (cnh == null) {
+            return null;
+        }
+        for (Cliente cliente : clientes) {
+            if (cliente.getCnh().equals(cnh.strip())) {
+                return cliente;
+            }
+        }
+        return null;
     }
 
     @Override
     public List<Cliente> listar() {
-        return listarClientes();
+        return List.copyOf(clientes);
     }
 }

@@ -143,7 +143,7 @@ public class TelaCliente extends javax.swing.JFrame {
 
         getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1024, 700));
 
-        jLabel1.setIcon(new javax.swing.ImageIcon("C:\\Users\\User\\Downloads\\Design sem nome (2).png")); // NOI18N
+        jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagens/TelaCoringa.png"))); // NOI18N
         jLabel1.setText("jLabel1");
         jLabel1.setMaximumSize(new java.awt.Dimension(1024, 700));
         jLabel1.setMinimumSize(new java.awt.Dimension(1024, 700));
@@ -170,14 +170,15 @@ public class TelaCliente extends javax.swing.JFrame {
             return;
         }
 
-        Cliente clienteParaRemover = gerenciadorCliente.listarClientes().get(linha);
+        int idCliente = (Integer) jTable_TabelaCliente.getValueAt(linha, 0);
+        Cliente clienteParaRemover = gerenciadorCliente.buscarPorId(idCliente);
 
         try {
-            gerenciadorCliente.removerCliente(clienteParaRemover);
+            financeiro.removerCliente(clienteParaRemover);
             carregarTabela();
             javax.swing.JOptionPane.showMessageDialog(this, "Cliente removido com sucesso.");
-        } catch (IllegalArgumentException ex) {
-            javax.swing.JOptionPane.showMessageDialog(this, ex.getMessage());
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            javax.swing.JOptionPane.showMessageDialog(this, ex.getMessage(), "Atenção", JOptionPane.WARNING_MESSAGE);
         }
     }//GEN-LAST:event_jButton_RemoverClienteActionPerformed
 
@@ -191,7 +192,7 @@ public class TelaCliente extends javax.swing.JFrame {
         DefaultTableModel modelo = (DefaultTableModel) jTable_TabelaCliente.getModel();
         modelo.setRowCount(0);
 
-        for (Cliente veiculo : gerenciadorCliente.listarClientes()) {
+        for (Cliente veiculo : gerenciadorCliente.listar()) {
             modelo.addRow(new Object[]{
                 veiculo.getId(),
                 veiculo.getNome(),

@@ -6,7 +6,6 @@ package visao;
 
 import java.math.BigDecimal;
 import javax.swing.JOptionPane;
-import modelo.*;
 import service.Financeiro;
 import util.VerificarString;
 
@@ -37,8 +36,7 @@ public class TelaAlugar extends javax.swing.JFrame {
         setIconImage(new javax.swing.ImageIcon(getClass().getResource("/imagens/Logo.png")).getImage());
         setResizable(false);
         setLocationRelativeTo(this);
-        getRootPane().setDefaultButton(jButton_Alugar);
-        getRootPane().setDefaultButton(jButton_CalcularPreco); 
+        getRootPane().setDefaultButton(jButton_CalcularPreco);
     }
 
     /**
@@ -211,19 +209,8 @@ public class TelaAlugar extends javax.swing.JFrame {
             }
 
             BigDecimal saldo = new BigDecimal(textoSaldo);
-            BigDecimal precoFinal = financeiro.getPrecoFinal();
 
-            if (precoFinal == null) {
-                JOptionPane.showMessageDialog(this, "Calcule o preço antes de alugar.", "Atenção", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
-
-            if (saldo.compareTo(precoFinal) < 0) {
-                JOptionPane.showMessageDialog(this, "Saldo insuficiente para o aluguel.", "Atenção", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
-
-            financeiro.alugar(idCarro, placa, idCliente, cpf, horas);
+            financeiro.alugar(idCarro, placa, idCliente, cpf, horas, saldo);
             javax.swing.JOptionPane.showMessageDialog(this, "Veículo alugado com sucesso!");
             if (telaFinanceiro != null) {
                 telaFinanceiro.carregarTabelas();
@@ -234,7 +221,8 @@ public class TelaAlugar extends javax.swing.JFrame {
         } catch (IllegalArgumentException | IllegalStateException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Atenção", JOptionPane.WARNING_MESSAGE);
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+            logger.log(java.util.logging.Level.SEVERE, "Erro inesperado ao processar o aluguel", ex);
+            JOptionPane.showMessageDialog(this, "Erro inesperado ao processar o aluguel. Tente novamente.", "Erro", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_jButton_AlugarActionPerformed
 
@@ -257,7 +245,8 @@ public class TelaAlugar extends javax.swing.JFrame {
         } catch (IllegalArgumentException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Atenção", JOptionPane.WARNING_MESSAGE);
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+            logger.log(java.util.logging.Level.SEVERE, "Erro inesperado ao processar o aluguel", ex);
+            JOptionPane.showMessageDialog(this, "Erro inesperado ao processar o aluguel. Tente novamente.", "Erro", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_jButton_CalcularPrecoActionPerformed
 

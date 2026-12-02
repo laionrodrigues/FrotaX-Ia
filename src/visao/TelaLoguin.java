@@ -106,7 +106,7 @@ public class TelaLoguin extends javax.swing.JFrame {
 
         getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1024, 700));
 
-        jLabel1.setIcon(new javax.swing.ImageIcon("C:\\Users\\User\\Downloads\\Design sem nome (1).png")); // NOI18N
+        jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagens/TelaLoguin.png"))); // NOI18N
         jLabel1.setText("jLabel1");
         jLabel1.setMaximumSize(new java.awt.Dimension(1024, 700));
         jLabel1.setMinimumSize(new java.awt.Dimension(1024, 700));
@@ -141,7 +141,7 @@ public class TelaLoguin extends javax.swing.JFrame {
             if (!loginDigitado.equals("admin") || !java.util.Arrays.equals(senhaDigitada, "admin".toCharArray())) {
                 JOptionPane.showMessageDialog(
                         this,
-                        "Senha incorreta!",
+                        "Login ou senha incorretos.",
                         "Falha no login",
                         JOptionPane.ERROR_MESSAGE
                 );

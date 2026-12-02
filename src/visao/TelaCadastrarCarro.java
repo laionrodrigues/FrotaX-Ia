@@ -160,36 +160,20 @@ public class TelaCadastrarCarro extends javax.swing.JFrame {
             String tipo = jTextField_Tipo.getText();
             String marca = jTextField_Marca.getText();
             String modelo = jTextField_Modelo.getText();
-            int anoFabricacao = Integer.parseInt(jTextField_AnoFabricacao.getText());           
+            int anoFabricacao = Integer.parseInt(jTextField_AnoFabricacao.getText().trim());           
             
-            if(tipo.equalsIgnoreCase("Carro")) {
-                Carro carro = new Carro(placa, tipo, marca, modelo, anoFabricacao);
-                gerenciadorVeiculo.adicionarVeiculo(carro);
-                telaCarro.carregarTabela();
-                this.dispose();
-            } else if (tipo.equalsIgnoreCase("Moto")) {
-                Moto moto = new Moto(placa, tipo, marca, modelo, anoFabricacao);
-                gerenciadorVeiculo.adicionarVeiculo(moto);
-                telaCarro.carregarTabela();
-                this.dispose();
-            } else if (tipo.equalsIgnoreCase("Camionete")) {
-                Camionete camionete = new Camionete(placa, tipo, marca, modelo, anoFabricacao);
-                gerenciadorVeiculo.adicionarVeiculo(camionete);
-                telaCarro.carregarTabela();
-                this.dispose();
-            } else {
-                Caminhao caminhao = new Caminhao(placa, tipo, marca, modelo, anoFabricacao);
-                gerenciadorVeiculo.adicionarVeiculo(caminhao);
-                telaCarro.carregarTabela();
-                this.dispose();
-            }
+            Veiculo veiculo = Veiculo.criar(tipo, placa, marca, modelo, anoFabricacao);
+            gerenciadorVeiculo.adicionar(veiculo);
+            telaCarro.carregarTabela();
             javax.swing.JOptionPane.showMessageDialog(this, "Veículo cadastrado com sucesso!");
+            this.dispose();
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this, "O ano de fabricação deve conter apenas números.", "Atenção", JOptionPane.WARNING_MESSAGE);
         } catch (IllegalArgumentException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Atenção", JOptionPane.WARNING_MESSAGE);
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+            logger.log(java.util.logging.Level.SEVERE, "Erro inesperado ao cadastrar o veículo", ex);
+            JOptionPane.showMessageDialog(this, "Erro inesperado ao cadastrar o veículo. Tente novamente.", "Erro", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_jButton_CadastrarCarroActionPerformed
 

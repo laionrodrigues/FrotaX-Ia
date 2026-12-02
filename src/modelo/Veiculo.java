@@ -5,21 +5,20 @@ import util.VerificarString;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.text.Normalizer;
 import java.time.Year;
 
 public abstract class Veiculo implements Alugavel {
     private int id;
     private String placa;
-    private String tipo;
     private String marca;
     private String modelo;
     private int anoFabricacao;  
     private BigDecimal precoBase;
     private boolean disponivel;
 
-    public Veiculo(String placa, String tipo, String marca, String modelo, int anoFabricacao, BigDecimal precoBase){
+    public Veiculo(String placa, String marca, String modelo, int anoFabricacao, BigDecimal precoBase){
         setPlaca(placa);
-        setTipo(tipo);
         setMarca(marca);
         setModelo(modelo);
         setAnoFabricacao(anoFabricacao);
@@ -48,31 +47,31 @@ public abstract class Veiculo implements Alugavel {
             throw new IllegalArgumentException("O campo placa não pode estar vazio.");
         }
         if (!VerificarString.validarPlaca(placa)) {
-            throw new IllegalArgumentException("Placa inválida. Placa deve conter 7 caracteres de (A-Z) e (0-9)");
+            throw new IllegalArgumentException("Placa inválida. Use o formato AAA1234 ou AAA1A23 (Mercosul).");
         }
         placa = VerificarString.formatarTodasLetrasMaiusculas(placa);
         this.placa = placa;
     }
 
-    public String getTipo() {
-        return tipo;
-    }
+    /** Tipo do veículo, definido pela própria classe (Carro, Moto, Camionete, Caminhão). */
+    public abstract String getTipo();
 
-    public void setTipo(String tipo) {
+    /** Cria o veículo da classe correspondente ao tipo informado (aceita "caminhao" ou "caminhão"). */
+    public static Veiculo criar(String tipo, String placa, String marca, String modelo, int anoFabricacao) {
         if (tipo == null || tipo.isBlank()) {
             throw new IllegalArgumentException("O campo tipo não pode estar vazio.");
         }
-        if ((tipo.equalsIgnoreCase("caminhao"))) {
-            throw new IllegalArgumentException("Tipo inválido. É necessário acento ~ no caminh(a)o ");
-        }
-        if (!(tipo.equalsIgnoreCase("carro")
-                || tipo.equalsIgnoreCase("caminhão")
-                || tipo.equalsIgnoreCase("moto")
-                || tipo.equalsIgnoreCase("camionete"))) {
-            throw new IllegalArgumentException("Tipo de veiculo inválido.\nApenas carro, moto, camionete ou caminhão.");
-        }
-        tipo = VerificarString.formatarPrimeiraLetraMaiuscula(tipo);
-        this.tipo = tipo;
+        String tipoNormalizado = Normalizer.normalize(tipo.strip(), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase();
+        return switch (tipoNormalizado) {
+            case "carro" -> new Carro(placa, marca, modelo, anoFabricacao);
+            case "moto" -> new Moto(placa, marca, modelo, anoFabricacao);
+            case "camionete" -> new Camionete(placa, marca, modelo, anoFabricacao);
+            case "caminhao" -> new Caminhao(placa, marca, modelo, anoFabricacao);
+            default -> throw new IllegalArgumentException(
+                    "Tipo de veículo inválido.\nApenas carro, moto, camionete ou caminhão.");
+        };
     }
 
     public String getModelo() {
@@ -83,7 +82,7 @@ public abstract class Veiculo implements Alugavel {
         if (modelo == null || modelo.isBlank()) {
             throw new IllegalArgumentException("O campo modelo não pode estar vazio.");
         }
-        modelo = VerificarString.formatarPrimeiraLetraMaiuscula(modelo);
+        modelo = VerificarString.formatarNomeVeiculo(modelo);
         this.modelo = modelo;
     }
 
@@ -95,7 +94,7 @@ public abstract class Veiculo implements Alugavel {
         if (marca == null || marca.isBlank()) {
             throw new IllegalArgumentException("O campo marca não pode estar vazio.");
         }
-        marca = VerificarString.formatarPrimeiraLetraMaiuscula(marca);
+        marca = VerificarString.formatarNomeVeiculo(marca);
         this.marca = marca;
     }
 

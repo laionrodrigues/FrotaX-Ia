@@ -209,7 +209,7 @@ public class TelaFinanceiro extends javax.swing.JFrame {
 
         getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1024, 700));
 
-        jLabel1.setIcon(new javax.swing.ImageIcon("C:\\Users\\User\\Downloads\\Design sem nome (2).png")); // NOI18N
+        jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagens/TelaCoringa.png"))); // NOI18N
         jLabel1.setText("jLabel1");
         jLabel1.setMaximumSize(new java.awt.Dimension(1024, 700));
         jLabel1.setMinimumSize(new java.awt.Dimension(1024, 700));
@@ -241,7 +241,8 @@ public class TelaFinanceiro extends javax.swing.JFrame {
             return;
         }
 
-        Cliente clienteSelecionado = gerenciadorCliente.listarClientes().get(linha);
+        int idCliente = (Integer) jTable_TabelaCliente.getValueAt(linha, 0);
+        Cliente clienteSelecionado = gerenciadorCliente.buscarPorId(idCliente);
         modelo.Locacao locacaoAtiva = financeiro.buscarLocacaoAtivaPorCliente(clienteSelecionado);
 
         if (locacaoAtiva == null || !locacaoAtiva.isAtiva()) {
@@ -250,9 +251,14 @@ public class TelaFinanceiro extends javax.swing.JFrame {
         }
 
         try {
-            financeiro.desalugarPorCliente(clienteSelecionado.getId(), clienteSelecionado.getCpf());
+            Locacao encerrada = financeiro.desalugarPorCliente(clienteSelecionado.getId(), clienteSelecionado.getCpf());
             carregarTabelas();
-            JOptionPane.showMessageDialog(this, "Aluguel encerrado com sucesso!");
+            String mensagem = "Aluguel encerrado com sucesso!";
+            if (encerrada.getMulta().signum() > 0) {
+                mensagem += "\nDevolução com atraso. Multa: " + VerificarString.formatarMoedaReal(encerrada.getMulta())
+                        + "\nTotal a pagar: " + VerificarString.formatarMoedaReal(encerrada.getValorFinal());
+            }
+            JOptionPane.showMessageDialog(this, mensagem);
         } catch (IllegalArgumentException | IllegalStateException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Atenção", JOptionPane.WARNING_MESSAGE);
         }
@@ -267,7 +273,7 @@ public class TelaFinanceiro extends javax.swing.JFrame {
         DefaultTableModel modelo = (DefaultTableModel) jTable_TabelaCarros.getModel();
         modelo.setRowCount(0);
 
-        for (Veiculo veiculo : gerenciadorVeiculo.listarVeiculos()) {
+        for (Veiculo veiculo : gerenciadorVeiculo.listar()) {
             modelo.addRow(new Object[]{
                     veiculo.getId(),
                     veiculo.getTipo(),
@@ -285,9 +291,9 @@ public class TelaFinanceiro extends javax.swing.JFrame {
         DefaultTableModel modelo = (DefaultTableModel) jTable_TabelaCliente.getModel();
         modelo.setRowCount(0);
 
-        for (Cliente cliente : gerenciadorCliente.listarClientes()) {
+        for (Cliente cliente : gerenciadorCliente.listar()) {
             Locacao locacaoAtiva = financeiro.buscarLocacaoAtivaPorCliente(cliente);
-            Object idVeiculo = (locacaoAtiva != null) ? locacaoAtiva.getIdVeiculoAlugado() : "-";
+            Object idVeiculo = (locacaoAtiva != null) ? locacaoAtiva.getVeiculo().getId() : "-";
             boolean estaAtivo = (locacaoAtiva != null) && locacaoAtiva.isAtiva();
             modelo.addRow(new Object[]{
                 cliente.getId(),

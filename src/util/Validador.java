@@ -4,8 +4,9 @@ public class Validador {
 
     private Validador() {}
 
-    public static String somenteDigitos(String texto) {
-        return texto == null ? "" : texto.replaceAll("\\D", "");
+    /** Remove espaços nas pontas e a pontuação do CPF (pontos e traço). */
+    public static String limparCpf(String cpf) {
+        return cpf == null ? "" : cpf.strip().replace(".", "").replace("-", "");
     }
 
     public static boolean validarCPF(String cpf) {
@@ -13,7 +14,7 @@ public class Validador {
             return false;
         }
 
-        cpf = cpf.replace(".", "").replace("-", "");
+        cpf = limparCpf(cpf);
 
         if (!cpf.matches("[0-9]{11}")) {
             return false;
@@ -52,7 +53,12 @@ public class Validador {
     }
 
     public static boolean validarCNH(String cnh) {
-        if (cnh == null || !cnh.matches("[0-9]{11}")) {
+        if (cnh == null) {
+            return false;
+        }
+        cnh = cnh.strip();
+
+        if (!cnh.matches("[0-9]{11}")) {
             return false;
         }
 

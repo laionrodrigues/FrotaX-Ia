@@ -4,14 +4,14 @@ import interfaces.Repositorio;
 import modelo.Veiculo;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 public class GerenciadorVeiculo implements Repositorio<Veiculo> {
     private final List<Veiculo> veiculos = new ArrayList<>();
     private int proximoId = 1;
 
-    public void adicionarVeiculo(Veiculo veiculo) {
+    @Override
+    public void adicionar(Veiculo veiculo) {
         if (veiculo == null) {
             throw new IllegalArgumentException("Veículo inexistente.");
         }
@@ -33,29 +33,30 @@ public class GerenciadorVeiculo implements Repositorio<Veiculo> {
         }
         return null;
     }
-    public void removerVeiculo(Veiculo veiculo) {
-        if (veiculo == null) {
-            throw new IllegalArgumentException("Veículo inexistente.");
+    public Veiculo buscarPorId(int id) {
+        for (Veiculo v : veiculos) {
+            if (v.getId() == id) {
+                return v;
+            }
         }
-        veiculos.remove(veiculo);
-    }
-
-    public List<Veiculo> listarVeiculos() {
-        return Collections.unmodifiableList(veiculos);
-    }
-
-    @Override
-    public void adicionar(Veiculo veiculo) {
-        adicionarVeiculo(veiculo);
+        return null;
     }
 
     @Override
     public void remover(Veiculo veiculo) {
-        removerVeiculo(veiculo);
+        if (veiculo == null) {
+            throw new IllegalArgumentException("Veículo inexistente.");
+        }
+        if (!veiculo.isDisponivel()) {
+            throw new IllegalStateException("Não é possível remover um veículo que está alugado.");
+        }
+        if (!veiculos.remove(veiculo)) {
+            throw new IllegalArgumentException("Veículo não cadastrado.");
+        }
     }
 
     @Override
     public List<Veiculo> listar() {
-        return listarVeiculos();
+        return List.copyOf(veiculos);
     }
 }

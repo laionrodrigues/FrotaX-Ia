@@ -175,7 +175,7 @@ public class TelaCadastrarCliente extends javax.swing.JFrame {
             LocalDate dataNascimento = LocalDate.parse(dataTexto, formatoBR);
             
             Cliente cliente = new Cliente(nome, sobrenome, dataNascimento, cpf, cnh);
-            gerenciadorCliente.adicionarCliente(cliente);
+            gerenciadorCliente.adicionar(cliente);
             javax.swing.JOptionPane.showMessageDialog(this, "Cliente cadastrado com sucesso!");
             telaCliente.carregarTabela();
             this.dispose();
@@ -184,7 +184,8 @@ public class TelaCadastrarCliente extends javax.swing.JFrame {
         } catch (IllegalArgumentException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Atenção", JOptionPane.WARNING_MESSAGE);
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+            logger.log(java.util.logging.Level.SEVERE, "Erro inesperado ao cadastrar o cliente", ex);
+            JOptionPane.showMessageDialog(this, "Erro inesperado ao cadastrar o cliente. Tente novamente.", "Erro", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_jButton_CadastrarClienteActionPerformed
 

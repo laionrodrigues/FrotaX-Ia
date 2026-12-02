@@ -37,7 +37,10 @@ Foi desenvolvido como projeto acadêmico no **2º período de Engenharia de Soft
 | Tempo mínimo de locação | 6 horas |
 | Ano do veículo aceito | de 6 anos atrás até o próximo ano |
 | Locações por cliente | 1 ativa por vez |
-| Placa | 7 caracteres (letras e números) |
+| Placa | formato antigo `AAA1234` ou Mercosul `AAA1A23` |
+| CPF e CNH | CPF e CNH não podem se repetir entre clientes |
+| Devolução | tolerância de 15 min; depois, cada hora iniciada de atraso custa 150% do preço/hora |
+| Remoção | não é possível remover cliente ou veículo com aluguel ativo |
 
 **Preço base por hora**
 
@@ -100,7 +103,9 @@ classDiagram
         -int anoFabricacao
         -BigDecimal precoBase
         -boolean disponivel
-        +Veiculo(placa, tipo, marca, modelo, anoFabricacao, precoBase)
+        +Veiculo(placa, marca, modelo, anoFabricacao, precoBase)
+        +getTipo()* String
+        +criar(tipo, placa, marca, modelo, anoFabricacao)$ Veiculo
         +getId() int
         +getPlaca() String
         +getTipo() String
@@ -113,16 +118,16 @@ classDiagram
     }
 
     class Carro {
-        +Carro(placa, tipo, marca, modelo, anoFabricacao)
+        +Carro(placa, marca, modelo, anoFabricacao)
     }
     class Moto {
-        +Moto(placa, tipo, marca, modelo, anoFabricacao)
+        +Moto(placa, marca, modelo, anoFabricacao)
     }
     class Camionete {
-        +Camionete(placa, tipo, marca, modelo, anoFabricacao)
+        +Camionete(placa, marca, modelo, anoFabricacao)
     }
     class Caminhao {
-        +Caminhao(placa, tipo, marca, modelo, anoFabricacao)
+        +Caminhao(placa, marca, modelo, anoFabricacao)
     }
 
     class Cliente {
@@ -147,12 +152,17 @@ classDiagram
         -Veiculo veiculo
         -int horasAlugadas
         -BigDecimal valorTotal
+        -LocalDateTime inicio
+        -LocalDateTime devolucao
+        -BigDecimal multa
         -boolean ativo
-        +Locacao(cliente, veiculo, horasAlugadas, valorTotal)
+        +Locacao(cliente, veiculo, horasAlugadas, valorTotal, inicio)
         +getHorasAlugadas() int
         +getValorTotal() BigDecimal
         +isAtiva() boolean
-        +encerrar() void
+        +getPrevisaoDevolucao() LocalDateTime
+        +getValorFinal() BigDecimal
+        +encerrar(devolucao, multa) void
     }
 
     class Repositorio~T~ {
@@ -247,12 +257,17 @@ classDiagram
    |---|---|
    | `admin` | `admin` |
 
+## 🧪 Testes
+
+Os testes ficam em `src/teste/Testes.java` e não precisam de nenhuma biblioteca. Compile o projeto e execute a classe `teste.Testes` (com `src` no classpath, para as imagens serem encontradas). O programa termina com código 1 se algum teste falhar.
+
 ## 🚧 Próximos passos
 
 - [ ] Persistência dos dados em arquivo (CSV), para não perder tudo ao fechar
-- [ ] Registrar data de início e devolução da locação
+- [x] Registrar data de início e devolução da locação (com multa por atraso)
+- [x] Impedir a remoção de veículo ou cliente com aluguel ativo
 - [ ] Editar clientes e veículos
-- [ ] Impedir a remoção de veículo ou cliente com aluguel ativo
+- [ ] Validar categoria e validade da CNH conforme o tipo de veículo
 - [ ] Relatório de faturamento
 
 ## 👥 Autores

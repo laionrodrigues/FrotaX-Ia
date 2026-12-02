@@ -9,6 +9,7 @@ import java.time.format.DateTimeFormatter;
 
 public class Cliente {
     private static final int IDADE_MINIMA = 21;
+    private static final int IDADE_MAXIMA = 120;
     private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private int id;
@@ -17,7 +18,6 @@ public class Cliente {
     private LocalDate dataNascimento;
     private String cpf;
     private String cnh;
-    private int idVeiculo;
 
     public Cliente(String nome, String sobrenome, LocalDate dataNascimento, String cpf, String cnh) {
         setNome(nome);
@@ -44,7 +44,7 @@ public class Cliente {
         if (nome == null || nome.isBlank()) {
             throw new IllegalArgumentException("Nome inválido.");
         }
-        this.nome = VerificarString.formatarPrimeiraLetraMaiuscula(nome.strip());
+        this.nome = VerificarString.formatarNomeProprio(nome);
     }
 
     public String getSobrenome() {
@@ -55,7 +55,7 @@ public class Cliente {
         if (sobrenome == null || sobrenome.isBlank()) {
             throw new IllegalArgumentException("Sobrenome inválido.");
         }
-        this.sobrenome = VerificarString.formatarPrimeiraLetraMaiuscula(sobrenome.strip());
+        this.sobrenome = VerificarString.formatarNomeProprio(sobrenome);
     }
 
     public String getNomeCompleto() {
@@ -71,10 +71,13 @@ public class Cliente {
     }
 
     public void setDataNascimento(LocalDate dataNascimento) {
-        if (dataNascimento == null) {
+        LocalDate hoje = LocalDate.now();
+        if (dataNascimento == null
+                || dataNascimento.isAfter(hoje)
+                || dataNascimento.isBefore(hoje.minusYears(IDADE_MAXIMA))) {
             throw new IllegalArgumentException("Data de nascimento inválida.");
         }
-        if (Period.between(dataNascimento, LocalDate.now()).getYears() < IDADE_MINIMA) {
+        if (Period.between(dataNascimento, hoje).getYears() < IDADE_MINIMA) {
             throw new IllegalArgumentException("O cliente deve ter pelo menos " + IDADE_MINIMA + " anos.");
         }
         this.dataNascimento = dataNascimento;
@@ -89,7 +92,7 @@ public class Cliente {
             throw new IllegalArgumentException("CPF inválido!");
         }
 
-        this.cpf = cpf.replace(".", "").replace("-", "");
+        this.cpf = Validador.limparCpf(cpf);
     }
 
     public String getCnh() {
@@ -101,7 +104,7 @@ public class Cliente {
             throw new IllegalArgumentException("CNH inválida!");
         }
 
-        this.cnh = cnh;
+        this.cnh = cnh.strip();
     }
 
 

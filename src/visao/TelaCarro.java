@@ -142,7 +142,7 @@ public class TelaCarro extends javax.swing.JFrame {
 
         getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1024, 700));
 
-        jLabel1.setIcon(new javax.swing.ImageIcon("C:\\Users\\User\\Downloads\\Design sem nome (2).png")); // NOI18N
+        jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagens/TelaCoringa.png"))); // NOI18N
         jLabel1.setText("jLabel1");
         jLabel1.setMaximumSize(new java.awt.Dimension(1024, 700));
         jLabel1.setMinimumSize(new java.awt.Dimension(1024, 700));
@@ -169,14 +169,15 @@ public class TelaCarro extends javax.swing.JFrame {
             return;
         }
 
-        Veiculo veiculoParaRemover = gerenciadorVeiculo.listarVeiculos().get(linha);
+        int idVeiculo = (Integer) jTable_TabelaCarros.getValueAt(linha, 0);
+        Veiculo veiculoParaRemover = gerenciadorVeiculo.buscarPorId(idVeiculo);
 
         try {
-            gerenciadorVeiculo.removerVeiculo(veiculoParaRemover);
+            gerenciadorVeiculo.remover(veiculoParaRemover);
             carregarTabela();
             javax.swing.JOptionPane.showMessageDialog(this, "Veículo removido com sucesso.");
-        } catch (IllegalArgumentException ex) {
-            javax.swing.JOptionPane.showMessageDialog(this, ex.getMessage());
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            javax.swing.JOptionPane.showMessageDialog(this, ex.getMessage(), "Atenção", JOptionPane.WARNING_MESSAGE);
         }
     }//GEN-LAST:event_jButton_RemoverCarroActionPerformed
 
@@ -190,7 +191,7 @@ public class TelaCarro extends javax.swing.JFrame {
         DefaultTableModel modelo = (DefaultTableModel) jTable_TabelaCarros.getModel();
         modelo.setRowCount(0);
 
-        for (Veiculo veiculo : gerenciadorVeiculo.listarVeiculos()) {
+        for (Veiculo veiculo : gerenciadorVeiculo.listar()) {
             modelo.addRow(new Object[]{
                 veiculo.getId(),
                 veiculo.getTipo(),

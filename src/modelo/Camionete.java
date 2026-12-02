@@ -3,7 +3,14 @@ package modelo;
 import java.math.BigDecimal;
 
 public class Camionete extends Veiculo {
-    public Camionete(String placa, String tipo, String marca, String modelo, int anoFabricacao) {
-        super(placa, tipo, marca, modelo, anoFabricacao, new BigDecimal("200"));
+    private static final BigDecimal PRECO_BASE_POR_HORA = new BigDecimal("200");
+
+    public Camionete(String placa, String marca, String modelo, int anoFabricacao) {
+        super(placa, marca, modelo, anoFabricacao, PRECO_BASE_POR_HORA);
+    }
+
+    @Override
+    public String getTipo() {
+        return "Camionete";
     }
 }
